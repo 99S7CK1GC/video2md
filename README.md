@@ -1,5 +1,7 @@
 # video2md
 
+[![CI](https://github.com/99S7CK1GC/video2md/actions/workflows/ci.yml/badge.svg)](https://github.com/99S7CK1GC/video2md/actions/workflows/ci.yml)
+
 Fast, modular **C++20** CLI tool that converts social/video URLs (Instagram Reels, YouTube, TikTok via `yt-dlp`) and local audio/video files (`ffmpeg`) into Obsidian-ready Markdown notes with linked **`whisper.cpp`** local transcription and optional **Gemini API** summarization (`libcurl`).
 
 ## Features
