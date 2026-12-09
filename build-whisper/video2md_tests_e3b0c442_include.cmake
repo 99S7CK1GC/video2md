@@ -1,5 +1,0 @@
-if(EXISTS "/home/ayoub/Projects/video2md/build-whisper/video2md_tests_e3b0c442_tests.cmake")
-  include("/home/ayoub/Projects/video2md/build-whisper/video2md_tests_e3b0c442_tests.cmake")
-else()
-  add_test(video2md_tests_NOT_BUILT video2md_tests_NOT_BUILT)
-endif()
