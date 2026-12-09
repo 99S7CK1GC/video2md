@@ -4,7 +4,7 @@
 #include <string>
 #include <string_view>
 
-namespace reel2md {
+namespace video2md {
 
 struct CliOptions {
   std::string input;
@@ -23,4 +23,4 @@ CliOptions parseCliArgs(int argc, char** argv);
 bool isUrl(std::string_view input);
 std::string usageText();
 
-}  // namespace reel2md
+}  // namespace video2md

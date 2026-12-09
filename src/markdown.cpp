@@ -1,11 +1,11 @@
-#include "reel2md/markdown.hpp"
+#include "video2md/markdown.hpp"
 
 #include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <sstream>
 
-namespace reel2md {
+namespace video2md {
 
 std::string slugifyFilename(std::string_view title) {
   std::string slug;
@@ -77,7 +77,7 @@ std::string renderObsidianNote(const MediaMetadata& meta,
     md << "author: " << escapeYamlScalar(meta.author) << "\n";
   }
   md << "created: " << created_iso_date << "\n";
-  md << "tags: [reel2md, video-note]\n";
+  md << "tags: [video2md, video-note]\n";
   md << "---\n\n";
 
   md << "# " << (meta.title.empty() ? "Untitled Media" : meta.title) << "\n\n";
@@ -97,4 +97,4 @@ std::string renderObsidianNote(const MediaMetadata& meta,
   return md.str();
 }
 
-}  // namespace reel2md
+}  // namespace video2md

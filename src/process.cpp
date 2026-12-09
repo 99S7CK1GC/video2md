@@ -1,4 +1,4 @@
-#include "reel2md/process.hpp"
+#include "video2md/process.hpp"
 
 #include <cerrno>
 #include <cstring>
@@ -8,7 +8,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-namespace reel2md {
+namespace video2md {
 namespace {
 
 class UniqueFd {
@@ -150,4 +150,4 @@ ProcessResult runProcess(const std::vector<std::string>& args) {
   return result;
 }
 
-}  // namespace reel2md
+}  // namespace video2md

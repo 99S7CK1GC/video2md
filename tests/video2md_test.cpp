@@ -1,8 +1,8 @@
-#include "reel2md/cli.hpp"
-#include "reel2md/markdown.hpp"
-#include "reel2md/media.hpp"
-#include "reel2md/process.hpp"
-#include "reel2md/summarizer.hpp"
+#include "video2md/cli.hpp"
+#include "video2md/markdown.hpp"
+#include "video2md/media.hpp"
+#include "video2md/process.hpp"
+#include "video2md/summarizer.hpp"
 
 #include <gtest/gtest.h>
 
@@ -30,7 +30,7 @@ void writeLe32(std::ofstream& out, uint32_t v) {
 }
 
 TEST(CliTests, ParsesValidArgumentsAndDefaults) {
-  char arg0[] = "reel2md";
+  char arg0[] = "video2md";
   char arg1[] = "https://www.instagram.com/reel/abc123/";
   char arg2[] = "--vault";
   char arg3[] = "/tmp/vault";
@@ -39,7 +39,7 @@ TEST(CliTests, ParsesValidArgumentsAndDefaults) {
   char arg6[] = "--summarize";
   char* argv[] = {arg0, arg1, arg2, arg3, arg4, arg5, arg6};
 
-  const auto opts = reel2md::parseCliArgs(7, argv);
+  const auto opts = video2md::parseCliArgs(7, argv);
   EXPECT_EQ(opts.input, "https://www.instagram.com/reel/abc123/");
   EXPECT_EQ(opts.vault_dir, std::filesystem::path("/tmp/vault"));
   EXPECT_EQ(opts.language, "en");
@@ -48,45 +48,45 @@ TEST(CliTests, ParsesValidArgumentsAndDefaults) {
 }
 
 TEST(CliTests, ThrowsOnMissingFlagValue) {
-  char arg0[] = "reel2md";
+  char arg0[] = "video2md";
   char arg1[] = "video.mp4";
   char arg2[] = "--out";
   char* argv[] = {arg0, arg1, arg2};
 
-  EXPECT_THROW(reel2md::parseCliArgs(3, argv), std::invalid_argument);
+  EXPECT_THROW(video2md::parseCliArgs(3, argv), std::invalid_argument);
 }
 
 TEST(CliTests, DetectsUrlsVsLocalPaths) {
-  EXPECT_TRUE(reel2md::isUrl("https://www.instagram.com/reel/xyz"));
-  EXPECT_TRUE(reel2md::isUrl("http://youtu.be/123"));
-  EXPECT_FALSE(reel2md::isUrl("/home/ayoub/video.mp4"));
-  EXPECT_FALSE(reel2md::isUrl("clip.wav"));
+  EXPECT_TRUE(video2md::isUrl("https://www.instagram.com/reel/xyz"));
+  EXPECT_TRUE(video2md::isUrl("http://youtu.be/123"));
+  EXPECT_FALSE(video2md::isUrl("/home/ayoub/video.mp4"));
+  EXPECT_FALSE(video2md::isUrl("clip.wav"));
 }
 
 TEST(MarkdownTests, SlugifiesAndEscapesFrontmatter) {
-  EXPECT_EQ(reel2md::slugifyFilename("  FPGA & STM32: Motor Control!  "),
+  EXPECT_EQ(video2md::slugifyFilename("  FPGA & STM32: Motor Control!  "),
             "fpga-stm32-motor-control");
-  EXPECT_EQ(reel2md::slugifyFilename("..."), "untitled-note");
-  EXPECT_EQ(reel2md::escapeYamlScalar("Quote \"here\"\\there"), "\"Quote \\\"here\\\"\\\\there\"");
-  EXPECT_EQ(reel2md::formatTimestamp(0.0), "00:00");
-  EXPECT_EQ(reel2md::formatTimestamp(125.9), "02:05");
+  EXPECT_EQ(video2md::slugifyFilename("..."), "untitled-note");
+  EXPECT_EQ(video2md::escapeYamlScalar("Quote \"here\"\\there"), "\"Quote \\\"here\\\"\\\\there\"");
+  EXPECT_EQ(video2md::formatTimestamp(0.0), "00:00");
+  EXPECT_EQ(video2md::formatTimestamp(125.9), "02:05");
 }
 
 TEST(MarkdownTests, RendersObsidianNoteStructure) {
-  reel2md::MediaMetadata meta;
+  video2md::MediaMetadata meta;
   meta.title = "ESP32 PWM Guide";
   meta.source_url = "https://example.com/reel";
   meta.author = "BREEZE";
 
-  std::vector<reel2md::TranscriptSegment> segs = {
+  std::vector<video2md::TranscriptSegment> segs = {
       {1.2, 4.5, "Configure timer channel zero."},
       {65.0, 70.0, "Verify duty cycle on the scope."},
   };
 
   const std::string md =
-      reel2md::renderObsidianNote(meta, segs, "- Use 20 kHz carrier.", "2026-12-09");
+      video2md::renderObsidianNote(meta, segs, "- Use 20 kHz carrier.", "2026-12-09");
   EXPECT_NE(md.find("title: \"ESP32 PWM Guide\""), std::string::npos);
-  EXPECT_NE(md.find("tags: [reel2md, video-note]"), std::string::npos);
+  EXPECT_NE(md.find("tags: [video2md, video-note]"), std::string::npos);
   EXPECT_NE(md.find("## Summary\n\n- Use 20 kHz carrier."), std::string::npos);
   EXPECT_NE(md.find("- **[00:01]** Configure timer channel zero."), std::string::npos);
   EXPECT_NE(md.find("- **[01:05]** Verify duty cycle on the scope."), std::string::npos);
@@ -94,7 +94,7 @@ TEST(MarkdownTests, RendersObsidianNoteStructure) {
 
 TEST(MediaTests, LoadsMono16kWavIntoNormalizedFloats) {
   const std::filesystem::path wav =
-      std::filesystem::temp_directory_path() / "reel2md_unit_test.wav";
+      std::filesystem::temp_directory_path() / "video2md_unit_test.wav";
   {
     std::ofstream out(wav, std::ios::binary);
     ASSERT_TRUE(out.is_open());
@@ -117,7 +117,7 @@ TEST(MediaTests, LoadsMono16kWavIntoNormalizedFloats) {
     writeLe16(out, static_cast<uint16_t>(static_cast<int16_t>(-32768)));
   }
 
-  const std::vector<float> samples = reel2md::loadMono16kWav(wav);
+  const std::vector<float> samples = video2md::loadMono16kWav(wav);
   std::filesystem::remove(wav);
 
   ASSERT_EQ(samples.size(), 3U);
@@ -127,16 +127,16 @@ TEST(MediaTests, LoadsMono16kWavIntoNormalizedFloats) {
 }
 
 TEST(SummarizerTests, EscapesJsonAndExtractsGeminiText) {
-  EXPECT_EQ(reel2md::escapeJson("line1\n\"quoted\""), "line1\\n\\\"quoted\\\"");
+  EXPECT_EQ(video2md::escapeJson("line1\n\"quoted\""), "line1\\n\\\"quoted\\\"");
   const std::string fake_resp =
       R"({"candidates":[{"content":{"parts":[{"text":"## Key Takeaways\n- Fast C++ CLI"}]}}]})";
-  EXPECT_EQ(reel2md::extractGeminiReplyText(fake_resp), "## Key Takeaways\n- Fast C++ CLI");
+  EXPECT_EQ(video2md::extractGeminiReplyText(fake_resp), "## Key Takeaways\n- Fast C++ CLI");
 }
 
 TEST(ProcessTests, ExecutesSubprocessWithoutShell) {
-  const auto res = reel2md::runProcess({"echo", "hello-reel2md"});
+  const auto res = video2md::runProcess({"echo", "hello-video2md"});
   EXPECT_EQ(res.exit_code, 0);
-  EXPECT_NE(res.stdout_text.find("hello-reel2md"), std::string::npos);
+  EXPECT_NE(res.stdout_text.find("hello-video2md"), std::string::npos);
 }
 
 }  // namespace

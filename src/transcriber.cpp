@@ -1,15 +1,15 @@
-#include "reel2md/transcriber.hpp"
+#include "video2md/transcriber.hpp"
 
 #include <memory>
 #include <stdexcept>
 #include <thread>
 #include <utility>
 
-#ifdef REEL2MD_HAS_WHISPER
+#ifdef VIDEO2MD_HAS_WHISPER
 #include <whisper.h>
 #endif
 
-namespace reel2md {
+namespace video2md {
 
 WhisperCppTranscriber::WhisperCppTranscriber(std::filesystem::path model_path)
     : m_model_path(std::move(model_path)) {}
@@ -26,7 +26,7 @@ std::vector<TranscriptSegment> WhisperCppTranscriber::transcribe(std::span<const
     };
   }
 
-#ifdef REEL2MD_HAS_WHISPER
+#ifdef VIDEO2MD_HAS_WHISPER
   if (!std::filesystem::exists(m_model_path)) {
     throw std::runtime_error("Whisper model file does not exist: " + m_model_path.string());
   }
@@ -79,8 +79,8 @@ std::vector<TranscriptSegment> WhisperCppTranscriber::transcribe(std::span<const
   (void)language;
   throw std::runtime_error(
       "This binary was built without whisper.cpp. Reconfigure CMake with "
-      "-DREEL2MD_ENABLE_WHISPER=ON to use --model.");
+      "-DVIDEO2MD_ENABLE_WHISPER=ON to use --model.");
 #endif
 }
 
-}  // namespace reel2md
+}  // namespace video2md

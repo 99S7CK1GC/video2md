@@ -6,7 +6,7 @@
 #include <string_view>
 #include <vector>
 
-namespace reel2md {
+namespace video2md {
 
 struct TranscriptSegment {
   double start_sec = 0.0;
@@ -32,4 +32,4 @@ class WhisperCppTranscriber final : public ITranscriber {
   std::filesystem::path m_model_path;
 };
 
-}  // namespace reel2md
+}  // namespace video2md

@@ -1,4 +1,4 @@
-#include "reel2md/summarizer.hpp"
+#include "video2md/summarizer.hpp"
 
 #include <cctype>
 #include <cstdio>
@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace reel2md {
+namespace video2md {
 namespace {
 
 size_t writeCallback(char* ptr, size_t size, size_t nmemb, void* userdata) {
@@ -192,4 +192,4 @@ std::string summarizeWithGemini(std::string_view transcript,
   return reply;
 }
 
-}  // namespace reel2md
+}  // namespace video2md

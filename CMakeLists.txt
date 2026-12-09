@@ -1,16 +1,16 @@
 cmake_minimum_required(VERSION 3.20)
-project(reel2md VERSION 0.1.0 LANGUAGES CXX)
+project(video2md VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-option(REEL2MD_ENABLE_WHISPER "Fetch and link whisper.cpp for local transcription" OFF)
+option(VIDEO2MD_ENABLE_WHISPER "Fetch and link whisper.cpp for local transcription" OFF)
 
 find_package(CURL REQUIRED)
 find_package(GTest REQUIRED)
 
-add_library(reel2md_core
+add_library(video2md_core
     src/cli.cpp
     src/process.cpp
     src/media.cpp
@@ -19,12 +19,12 @@ add_library(reel2md_core
     src/markdown.cpp
 )
 
-target_include_directories(reel2md_core
+target_include_directories(video2md_core
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-target_compile_options(reel2md_core
+target_compile_options(video2md_core
     PRIVATE
         -Wall
         -Wextra
@@ -32,12 +32,12 @@ target_compile_options(reel2md_core
         -Werror
 )
 
-target_link_libraries(reel2md_core
+target_link_libraries(video2md_core
     PUBLIC
         CURL::libcurl
 )
 
-if(REEL2MD_ENABLE_WHISPER)
+if(VIDEO2MD_ENABLE_WHISPER)
     include(FetchContent)
     set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
     set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
@@ -49,18 +49,18 @@ if(REEL2MD_ENABLE_WHISPER)
         GIT_SHALLOW TRUE
     )
     FetchContent_MakeAvailable(whisper_cpp)
-    target_link_libraries(reel2md_core PUBLIC whisper)
-    target_compile_definitions(reel2md_core PUBLIC REEL2MD_HAS_WHISPER=1)
+    target_link_libraries(video2md_core PUBLIC whisper)
+    target_compile_definitions(video2md_core PUBLIC VIDEO2MD_HAS_WHISPER=1)
 endif()
 
-add_executable(reel2md src/main.cpp)
-target_compile_options(reel2md PRIVATE -Wall -Wextra -Wpedantic -Werror)
-target_link_libraries(reel2md PRIVATE reel2md_core)
+add_executable(video2md src/main.cpp)
+target_compile_options(video2md PRIVATE -Wall -Wextra -Wpedantic -Werror)
+target_link_libraries(video2md PRIVATE video2md_core)
 
 enable_testing()
-add_executable(reel2md_tests tests/reel2md_test.cpp)
-target_compile_options(reel2md_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
-target_link_libraries(reel2md_tests PRIVATE reel2md_core GTest::gtest_main)
+add_executable(video2md_tests tests/video2md_test.cpp)
+target_compile_options(video2md_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+target_link_libraries(video2md_tests PRIVATE video2md_core GTest::gtest_main)
 
 include(GoogleTest)
-gtest_discover_tests(reel2md_tests)
+gtest_discover_tests(video2md_tests)

@@ -1,8 +1,8 @@
-#include "reel2md/cli.hpp"
-#include "reel2md/markdown.hpp"
-#include "reel2md/media.hpp"
-#include "reel2md/summarizer.hpp"
-#include "reel2md/transcriber.hpp"
+#include "video2md/cli.hpp"
+#include "video2md/markdown.hpp"
+#include "video2md/media.hpp"
+#include "video2md/summarizer.hpp"
+#include "video2md/transcriber.hpp"
 
 #include <chrono>
 #include <cstdlib>
@@ -19,7 +19,7 @@ namespace {
 class TempDirGuard {
  public:
   explicit TempDirGuard(bool keep) : m_keep(keep) {
-    std::string tmpl = "/tmp/reel2md-XXXXXX";
+    std::string tmpl = "/tmp/video2md-XXXXXX";
     char* created = ::mkdtemp(tmpl.data());
     if (created == nullptr) {
       throw std::runtime_error("Failed to create temporary directory.");
@@ -58,19 +58,19 @@ std::string currentIsoDate() {
 
 int main(int argc, char** argv) {
   try {
-    const reel2md::CliOptions opts = reel2md::parseCliArgs(argc, argv);
+    const video2md::CliOptions opts = video2md::parseCliArgs(argc, argv);
     if (opts.show_help) {
-      std::cout << reel2md::usageText();
+      std::cout << video2md::usageText();
       return 0;
     }
 
     TempDirGuard temp_dir(opts.keep_temp);
-    reel2md::MediaMetadata meta;
+    video2md::MediaMetadata meta;
     std::filesystem::path source_media;
 
-    if (reel2md::isUrl(opts.input)) {
-      meta = reel2md::fetchUrlMetadata(opts.input);
-      source_media = reel2md::downloadAudio(opts.input, temp_dir.path());
+    if (video2md::isUrl(opts.input)) {
+      meta = video2md::fetchUrlMetadata(opts.input);
+      source_media = video2md::downloadAudio(opts.input, temp_dir.path());
     } else {
       source_media = opts.input;
       if (!std::filesystem::exists(source_media)) {
@@ -81,11 +81,11 @@ int main(int argc, char** argv) {
     }
 
     const std::filesystem::path wav_16k = temp_dir.path() / "audio_16k.wav";
-    reel2md::convertToWhisperWav(source_media, wav_16k);
-    const std::vector<float> pcm = reel2md::loadMono16kWav(wav_16k);
+    video2md::convertToWhisperWav(source_media, wav_16k);
+    const std::vector<float> pcm = video2md::loadMono16kWav(wav_16k);
 
-    reel2md::WhisperCppTranscriber transcriber(opts.model_path);
-    const std::vector<reel2md::TranscriptSegment> segments =
+    video2md::WhisperCppTranscriber transcriber(opts.model_path);
+    const std::vector<video2md::TranscriptSegment> segments =
         transcriber.transcribe(pcm, opts.language);
 
     std::string summary;
@@ -100,16 +100,16 @@ int main(int argc, char** argv) {
       for (const auto& seg : segments) {
         flat_text << seg.text << " ";
       }
-      summary = reel2md::summarizeWithGemini(flat_text.str(), meta.title, key, opts.gemini_model);
+      summary = video2md::summarizeWithGemini(flat_text.str(), meta.title, key, opts.gemini_model);
     }
 
     const std::string markdown =
-        reel2md::renderObsidianNote(meta, segments, summary, currentIsoDate());
+        video2md::renderObsidianNote(meta, segments, summary, currentIsoDate());
 
     std::filesystem::path final_out = opts.output_path;
     if (final_out.empty() && !opts.vault_dir.empty()) {
       std::filesystem::create_directories(opts.vault_dir);
-      final_out = opts.vault_dir / (reel2md::slugifyFilename(meta.title) + ".md");
+      final_out = opts.vault_dir / (video2md::slugifyFilename(meta.title) + ".md");
     }
 
     if (!final_out.empty()) {

@@ -1,9 +1,9 @@
-#include "reel2md/cli.hpp"
+#include "video2md/cli.hpp"
 
 #include <sstream>
 #include <stdexcept>
 
-namespace reel2md {
+namespace video2md {
 
 bool isUrl(std::string_view input) {
   return input.starts_with("http://") || input.starts_with("https://");
@@ -12,7 +12,7 @@ bool isUrl(std::string_view input) {
 std::string usageText() {
   std::ostringstream os;
   os << "Usage:\n"
-     << "  reel2md <url-or-media-file> [options]\n\n"
+     << "  video2md <url-or-media-file> [options]\n\n"
      << "Options:\n"
      << "  -o, --out <file.md>         Write Markdown note to this exact file\n"
      << "      --vault <dir>           Write <slug>.md inside an Obsidian vault folder\n"
@@ -72,4 +72,4 @@ CliOptions parseCliArgs(int argc, char** argv) {
   return opts;
 }
 
-}  // namespace reel2md
+}  // namespace video2md

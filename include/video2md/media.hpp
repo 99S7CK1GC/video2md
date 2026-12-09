@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace reel2md {
+namespace video2md {
 
 struct MediaMetadata {
   std::string title;
@@ -20,4 +20,4 @@ std::filesystem::path convertToWhisperWav(const std::filesystem::path& input_med
                                           const std::filesystem::path& out_wav);
 std::vector<float> loadMono16kWav(const std::filesystem::path& wav_path);
 
-}  // namespace reel2md
+}  // namespace video2md

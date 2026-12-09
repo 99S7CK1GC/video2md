@@ -1,5 +1,5 @@
-#include "reel2md/media.hpp"
-#include "reel2md/process.hpp"
+#include "video2md/media.hpp"
+#include "video2md/process.hpp"
 
 #include <cstdint>
 #include <cstring>
@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace reel2md {
+namespace video2md {
 namespace {
 
 uint16_t readLe16(const uint8_t* p) noexcept {
@@ -222,4 +222,4 @@ std::vector<float> loadMono16kWav(const std::filesystem::path& wav_path) {
   return samples;
 }
 
-}  // namespace reel2md
+}  // namespace video2md
