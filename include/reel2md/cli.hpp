@@ -1,0 +1,26 @@
+#pragma once
+
+#include <filesystem>
+#include <string>
+#include <string_view>
+
+namespace reel2md {
+
+struct CliOptions {
+  std::string input;
+  std::filesystem::path output_path;
+  std::filesystem::path vault_dir;
+  std::filesystem::path model_path;
+  std::string language = "auto";
+  bool summarize = false;
+  std::string gemini_api_key;
+  std::string gemini_model = "gemini-3.5-flash-lite";
+  bool keep_temp = false;
+  bool show_help = false;
+};
+
+CliOptions parseCliArgs(int argc, char** argv);
+bool isUrl(std::string_view input);
+std::string usageText();
+
+}  // namespace reel2md

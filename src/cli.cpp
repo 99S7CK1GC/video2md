@@ -1,0 +1,75 @@
+#include "reel2md/cli.hpp"
+
+#include <sstream>
+#include <stdexcept>
+
+namespace reel2md {
+
+bool isUrl(std::string_view input) {
+  return input.starts_with("http://") || input.starts_with("https://");
+}
+
+std::string usageText() {
+  std::ostringstream os;
+  os << "Usage:\n"
+     << "  reel2md <url-or-media-file> [options]\n\n"
+     << "Options:\n"
+     << "  -o, --out <file.md>         Write Markdown note to this exact file\n"
+     << "      --vault <dir>           Write <slug>.md inside an Obsidian vault folder\n"
+     << "  -m, --model <ggml.bin>      Path to whisper.cpp GGML model weights\n"
+     << "  -l, --lang <code>           Language hint (default: auto)\n"
+     << "      --summarize             Generate Obsidian summary via Gemini API\n"
+     << "      --gemini-key <key>      Gemini API key (or set GEMINI_API_KEY env var)\n"
+     << "      --gemini-model <name>   Gemini model (default: gemini-3.5-flash-lite)\n"
+     << "      --keep-temp             Keep temporary downloaded/WAV files\n"
+     << "  -h, --help                  Show this help message\n";
+  return os.str();
+}
+
+CliOptions parseCliArgs(int argc, char** argv) {
+  CliOptions opts;
+  auto requireValue = [&](int& idx, std::string_view flag) -> std::string {
+    if (idx + 1 >= argc) {
+      throw std::invalid_argument("Missing value for flag: " + std::string(flag));
+    }
+    return std::string(argv[++idx]);
+  };
+
+  for (int i = 1; i < argc; ++i) {
+    const std::string_view arg(argv[i]);
+    if (arg == "-h" || arg == "--help") {
+      opts.show_help = true;
+      return opts;
+    }
+    if (arg == "-o" || arg == "--out") {
+      opts.output_path = requireValue(i, arg);
+    } else if (arg == "--vault") {
+      opts.vault_dir = requireValue(i, arg);
+    } else if (arg == "-m" || arg == "--model") {
+      opts.model_path = requireValue(i, arg);
+    } else if (arg == "-l" || arg == "--lang") {
+      opts.language = requireValue(i, arg);
+    } else if (arg == "--summarize") {
+      opts.summarize = true;
+    } else if (arg == "--gemini-key") {
+      opts.gemini_api_key = requireValue(i, arg);
+    } else if (arg == "--gemini-model") {
+      opts.gemini_model = requireValue(i, arg);
+    } else if (arg == "--keep-temp") {
+      opts.keep_temp = true;
+    } else if (arg.starts_with('-')) {
+      throw std::invalid_argument("Unknown option: " + std::string(arg));
+    } else if (opts.input.empty()) {
+      opts.input = std::string(arg);
+    } else {
+      throw std::invalid_argument("Unexpected positional argument: " + std::string(arg));
+    }
+  }
+
+  if (!opts.show_help && opts.input.empty()) {
+    throw std::invalid_argument("Missing input URL or media file path.");
+  }
+  return opts;
+}
+
+}  // namespace reel2md

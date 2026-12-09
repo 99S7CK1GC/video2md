@@ -1,0 +1,142 @@
+#include "reel2md/cli.hpp"
+#include "reel2md/markdown.hpp"
+#include "reel2md/media.hpp"
+#include "reel2md/process.hpp"
+#include "reel2md/summarizer.hpp"
+
+#include <gtest/gtest.h>
+
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <vector>
+
+namespace {
+
+void writeLe16(std::ofstream& out, uint16_t v) {
+  const char b[2] = {static_cast<char>(v & 0xFFU), static_cast<char>((v >> 8U) & 0xFFU)};
+  out.write(b, 2);
+}
+
+void writeLe32(std::ofstream& out, uint32_t v) {
+  const char b[4] = {
+      static_cast<char>(v & 0xFFU),
+      static_cast<char>((v >> 8U) & 0xFFU),
+      static_cast<char>((v >> 16U) & 0xFFU),
+      static_cast<char>((v >> 24U) & 0xFFU),
+  };
+  out.write(b, 4);
+}
+
+TEST(CliTests, ParsesValidArgumentsAndDefaults) {
+  char arg0[] = "reel2md";
+  char arg1[] = "https://www.instagram.com/reel/abc123/";
+  char arg2[] = "--vault";
+  char arg3[] = "/tmp/vault";
+  char arg4[] = "-l";
+  char arg5[] = "en";
+  char arg6[] = "--summarize";
+  char* argv[] = {arg0, arg1, arg2, arg3, arg4, arg5, arg6};
+
+  const auto opts = reel2md::parseCliArgs(7, argv);
+  EXPECT_EQ(opts.input, "https://www.instagram.com/reel/abc123/");
+  EXPECT_EQ(opts.vault_dir, std::filesystem::path("/tmp/vault"));
+  EXPECT_EQ(opts.language, "en");
+  EXPECT_TRUE(opts.summarize);
+  EXPECT_EQ(opts.gemini_model, "gemini-3.5-flash-lite");
+}
+
+TEST(CliTests, ThrowsOnMissingFlagValue) {
+  char arg0[] = "reel2md";
+  char arg1[] = "video.mp4";
+  char arg2[] = "--out";
+  char* argv[] = {arg0, arg1, arg2};
+
+  EXPECT_THROW(reel2md::parseCliArgs(3, argv), std::invalid_argument);
+}
+
+TEST(CliTests, DetectsUrlsVsLocalPaths) {
+  EXPECT_TRUE(reel2md::isUrl("https://www.instagram.com/reel/xyz"));
+  EXPECT_TRUE(reel2md::isUrl("http://youtu.be/123"));
+  EXPECT_FALSE(reel2md::isUrl("/home/ayoub/video.mp4"));
+  EXPECT_FALSE(reel2md::isUrl("clip.wav"));
+}
+
+TEST(MarkdownTests, SlugifiesAndEscapesFrontmatter) {
+  EXPECT_EQ(reel2md::slugifyFilename("  FPGA & STM32: Motor Control!  "),
+            "fpga-stm32-motor-control");
+  EXPECT_EQ(reel2md::slugifyFilename("..."), "untitled-note");
+  EXPECT_EQ(reel2md::escapeYamlScalar("Quote \"here\"\\there"), "\"Quote \\\"here\\\"\\\\there\"");
+  EXPECT_EQ(reel2md::formatTimestamp(0.0), "00:00");
+  EXPECT_EQ(reel2md::formatTimestamp(125.9), "02:05");
+}
+
+TEST(MarkdownTests, RendersObsidianNoteStructure) {
+  reel2md::MediaMetadata meta;
+  meta.title = "ESP32 PWM Guide";
+  meta.source_url = "https://example.com/reel";
+  meta.author = "BREEZE";
+
+  std::vector<reel2md::TranscriptSegment> segs = {
+      {1.2, 4.5, "Configure timer channel zero."},
+      {65.0, 70.0, "Verify duty cycle on the scope."},
+  };
+
+  const std::string md =
+      reel2md::renderObsidianNote(meta, segs, "- Use 20 kHz carrier.", "2026-12-09");
+  EXPECT_NE(md.find("title: \"ESP32 PWM Guide\""), std::string::npos);
+  EXPECT_NE(md.find("tags: [reel2md, video-note]"), std::string::npos);
+  EXPECT_NE(md.find("## Summary\n\n- Use 20 kHz carrier."), std::string::npos);
+  EXPECT_NE(md.find("- **[00:01]** Configure timer channel zero."), std::string::npos);
+  EXPECT_NE(md.find("- **[01:05]** Verify duty cycle on the scope."), std::string::npos);
+}
+
+TEST(MediaTests, LoadsMono16kWavIntoNormalizedFloats) {
+  const std::filesystem::path wav =
+      std::filesystem::temp_directory_path() / "reel2md_unit_test.wav";
+  {
+    std::ofstream out(wav, std::ios::binary);
+    ASSERT_TRUE(out.is_open());
+    const uint32_t data_bytes = 6;  // 3 samples * 2 bytes
+    out.write("RIFF", 4);
+    writeLe32(out, 36 + data_bytes);
+    out.write("WAVE", 4);
+    out.write("fmt ", 4);
+    writeLe32(out, 16);
+    writeLe16(out, 1);      // PCM
+    writeLe16(out, 1);      // Mono
+    writeLe32(out, 16000);  // 16kHz
+    writeLe32(out, 32000);  // ByteRate
+    writeLe16(out, 2);      // BlockAlign
+    writeLe16(out, 16);     // BitsPerSample
+    out.write("data", 4);
+    writeLe32(out, data_bytes);
+    writeLe16(out, 0);
+    writeLe16(out, 16384);
+    writeLe16(out, static_cast<uint16_t>(static_cast<int16_t>(-32768)));
+  }
+
+  const std::vector<float> samples = reel2md::loadMono16kWav(wav);
+  std::filesystem::remove(wav);
+
+  ASSERT_EQ(samples.size(), 3U);
+  EXPECT_NEAR(samples[0], 0.0f, 1e-6f);
+  EXPECT_NEAR(samples[1], 0.5f, 1e-5f);
+  EXPECT_NEAR(samples[2], -1.0f, 1e-6f);
+}
+
+TEST(SummarizerTests, EscapesJsonAndExtractsGeminiText) {
+  EXPECT_EQ(reel2md::escapeJson("line1\n\"quoted\""), "line1\\n\\\"quoted\\\"");
+  const std::string fake_resp =
+      R"({"candidates":[{"content":{"parts":[{"text":"## Key Takeaways\n- Fast C++ CLI"}]}}]})";
+  EXPECT_EQ(reel2md::extractGeminiReplyText(fake_resp), "## Key Takeaways\n- Fast C++ CLI");
+}
+
+TEST(ProcessTests, ExecutesSubprocessWithoutShell) {
+  const auto res = reel2md::runProcess({"echo", "hello-reel2md"});
+  EXPECT_EQ(res.exit_code, 0);
+  EXPECT_NE(res.stdout_text.find("hello-reel2md"), std::string::npos);
+}
+
+}  // namespace
