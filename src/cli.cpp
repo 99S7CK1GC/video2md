@@ -19,6 +19,8 @@ std::string usageText() {
      << "  -m, --model <ggml.bin>      Path to whisper.cpp GGML model weights\n"
      << "  -l, --lang <code>           Language hint (default: auto)\n"
      << "      --summarize             Generate Obsidian summary via Gemini API\n"
+     << "      --vision                Extract video keyframes and analyze visuals with Gemini Vision\n"
+     << "      --max-frames <n>        Max keyframes for --vision (1-12, default: 6)\n"
      << "      --gemini-key <key>      Gemini API key (or set GEMINI_API_KEY env var)\n"
      << "      --gemini-model <name>   Gemini model (default: gemini-3.5-flash-lite)\n"
      << "      --cookies-from-browser <browser>  Pass browser cookies to yt-dlp (e.g. brave, chrome)\n"
@@ -58,6 +60,20 @@ CliOptions parseCliArgs(int argc, char** argv) {
       opts.language = requireValue(i, arg);
     } else if (arg == "--summarize") {
       opts.summarize = true;
+    } else if (arg == "--vision") {
+      opts.vision = true;
+    } else if (arg == "--max-frames") {
+      const std::string raw = requireValue(i, arg);
+      int val = 0;
+      try {
+        val = std::stoi(raw);
+      } catch (...) {
+        throw std::invalid_argument("Invalid --max-frames value: " + raw);
+      }
+      if (val < 1 || val > 12) {
+        throw std::invalid_argument("--max-frames must be between 1 and 12.");
+      }
+      opts.max_frames = val;
     } else if (arg == "--gemini-key") {
       opts.gemini_api_key = requireValue(i, arg);
     } else if (arg == "--gemini-model") {

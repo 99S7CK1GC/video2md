@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <curl/curl.h>
+#include <fstream>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -176,6 +177,27 @@ std::vector<std::string> candidateModels(const std::string& primary) {
 
 }  // namespace
 
+std::string base64Encode(std::span<const uint8_t> bytes) {
+  static constexpr char kAlphabet[] =
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  std::string out;
+  out.reserve(((bytes.size() + 2) / 3) * 4);
+  for (std::size_t i = 0; i < bytes.size(); i += 3) {
+    const uint32_t b0 = bytes[i];
+    const bool has_b1 = (i + 1) < bytes.size();
+    const bool has_b2 = (i + 2) < bytes.size();
+    const uint32_t b1 = has_b1 ? bytes[i + 1] : 0U;
+    const uint32_t b2 = has_b2 ? bytes[i + 2] : 0U;
+    const uint32_t triple = (b0 << 16U) | (b1 << 8U) | b2;
+
+    out.push_back(kAlphabet[(triple >> 18U) & 0x3FU]);
+    out.push_back(kAlphabet[(triple >> 12U) & 0x3FU]);
+    out.push_back(has_b1 ? kAlphabet[(triple >> 6U) & 0x3FU] : '=');
+    out.push_back(has_b2 ? kAlphabet[triple & 0x3FU] : '=');
+  }
+  return out;
+}
+
 std::string escapeJson(std::string_view s) {
   std::string out;
   out.reserve(s.size() + 16);
@@ -304,23 +326,12 @@ std::string extractGeminiReplyText(std::string_view response_json) {
   return combined;
 }
 
-std::string summarizeWithGemini(std::string_view transcript,
-                                std::string_view title,
-                                const std::string& api_key,
-                                const std::string& model) {
+std::string postGeminiBody(const std::string& body,
+                           const std::string& api_key,
+                           const std::string& model) {
   if (api_key.empty()) {
-    throw std::invalid_argument("Gemini API key is required for --summarize.");
+    throw std::invalid_argument("Gemini API key is required for --summarize / --vision.");
   }
-
-  const std::string prompt =
-      "Summarize this video transcript for an Obsidian vault note.\n"
-      "Return clean Markdown with two short sections: 'Key Takeaways' (3-5 bullets) "
-      "and 'Actionable Ideas' (1-3 bullets).\n\nTitle: " +
-      std::string(title) + "\n\nTranscript:\n" + std::string(transcript);
-
-  const std::string body =
-      "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"" + escapeJson(prompt) +
-      "\"}]}],\"generationConfig\":{\"temperature\":0.2}}";
 
   const std::string key_header = "x-goog-api-key: " + api_key;
   const std::vector<std::string> candidates = candidateModels(model);
@@ -346,7 +357,7 @@ std::string summarizeWithGemini(std::string_view transcript,
     curl_easy_setopt(curl.get(), CURLOPT_HTTPHEADER, headers.get());
     curl_easy_setopt(curl.get(), CURLOPT_POSTFIELDS, body.c_str());
     curl_easy_setopt(curl.get(), CURLOPT_POSTFIELDSIZE, static_cast<long>(body.size()));
-    curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, 30L);
+    curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, 45L);
     curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, writeCallback);
     curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, &response_body);
 
@@ -377,6 +388,66 @@ std::string summarizeWithGemini(std::string_view transcript,
   }
 
   throw std::runtime_error("All Gemini fallback models failed. Last error: " + last_err);
+}
+
+std::string summarizeWithGemini(std::string_view transcript,
+                                std::string_view title,
+                                const std::string& api_key,
+                                const std::string& model) {
+  const std::string prompt =
+      "Summarize this video transcript for an Obsidian vault note.\n"
+      "Do NOT include YAML frontmatter (---).\n"
+      "Return clean Markdown with two short sections: '### Key Takeaways' (3-5 bullets) "
+      "and '### Actionable Ideas' (1-3 bullets).\n\nTitle: " +
+      std::string(title) + "\n\nTranscript:\n" + std::string(transcript);
+
+  const std::string body =
+      "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"" + escapeJson(prompt) +
+      "\"}]}],\"generationConfig\":{\"temperature\":0.2}}";
+
+  return postGeminiBody(body, api_key, model);
+}
+
+std::string analyzeWithGeminiVision(std::string_view transcript,
+                                    std::string_view title,
+                                    const std::vector<std::filesystem::path>& frame_paths,
+                                    const std::string& api_key,
+                                    const std::string& model) {
+  std::string parts = "[";
+  for (const auto& fp : frame_paths) {
+    std::ifstream in(fp, std::ios::binary | std::ios::ate);
+    if (!in) {
+      continue;
+    }
+    const std::streamsize sz = in.tellg();
+    if (sz <= 0) {
+      continue;
+    }
+    in.seekg(0, std::ios::beg);
+    std::vector<uint8_t> raw(static_cast<std::size_t>(sz));
+    if (!in.read(reinterpret_cast<char*>(raw.data()), sz)) {
+      continue;
+    }
+    parts += "{\"inlineData\":{\"mimeType\":\"image/jpeg\",\"data\":\"";
+    parts += base64Encode(raw);
+    parts += "\"}},";
+  }
+
+  const std::string prompt =
+      "Analyze these sequential video keyframes and the audio transcript for an Obsidian note.\n"
+      "Do NOT include YAML frontmatter (---).\n"
+      "Return clean Markdown with:\n"
+      "1. '### Visual Breakdown' (what is shown on screen, any on-screen text/code/captions/drawings)\n"
+      "2. '### Key Takeaways' (2-4 bullets combining visuals + audio)\n\nTitle: " +
+      std::string(title) + "\n\nTranscript:\n" + std::string(transcript);
+
+  parts += "{\"text\":\"";
+  parts += escapeJson(prompt);
+  parts += "\"}]";
+
+  const std::string body = "{\"contents\":[{\"role\":\"user\",\"parts\":" + parts +
+                           "}],\"generationConfig\":{\"temperature\":0.2}}";
+  return postGeminiBody(body, api_key, model);
 }
 
 }  // namespace video2md

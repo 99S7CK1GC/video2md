@@ -1,6 +1,7 @@
 #include "video2md/media.hpp"
 #include "video2md/process.hpp"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
 #include <fstream>
@@ -127,6 +128,101 @@ std::filesystem::path downloadAudio(const std::string& url,
     }
   }
   throw std::runtime_error("yt-dlp finished but no downloaded audio file was found.");
+}
+
+std::filesystem::path downloadVideo(const std::string& url,
+                                    const std::filesystem::path& work_dir,
+                                    const std::string& cookies_from_browser) {
+  const std::filesystem::path out_template = work_dir / "video.%(ext)s";
+  std::vector<std::string> args = {
+      "yt-dlp",
+      "--no-playlist",
+      "--no-warnings",
+      "-f",
+      "best[height<=720]/best",
+      "-o",
+      out_template.string(),
+  };
+  if (!cookies_from_browser.empty()) {
+    args.push_back("--cookies-from-browser");
+    args.push_back(cookies_from_browser);
+  }
+  args.push_back(url);
+
+  const ProcessResult res = runProcess(args);
+  if (res.exit_code != 0) {
+    throw std::runtime_error("yt-dlp video download failed (exit " +
+                             std::to_string(res.exit_code) + "): " + res.stderr_text);
+  }
+
+  for (const auto& entry : std::filesystem::directory_iterator(work_dir)) {
+    if (entry.is_regular_file() && entry.path().filename().string().starts_with("video.")) {
+      return entry.path();
+    }
+  }
+  throw std::runtime_error("yt-dlp finished but no downloaded video file was found.");
+}
+
+std::vector<std::filesystem::path> extractKeyframes(const std::filesystem::path& input_media,
+                                                    const std::filesystem::path& frames_dir,
+                                                    int max_frames) {
+  std::filesystem::create_directories(frames_dir);
+  const std::filesystem::path pattern = frames_dir / "frame_%02d.jpg";
+
+  const ProcessResult res = runProcess({
+      "ffmpeg",
+      "-y",
+      "-v",
+      "error",
+      "-i",
+      input_media.string(),
+      "-vf",
+      "fps=0.5,scale='min(768,iw)':-2",
+      "-frames:v",
+      std::to_string(max_frames),
+      "-q:v",
+      "4",
+      pattern.string(),
+  });
+  if (res.exit_code != 0) {
+    throw std::runtime_error("ffmpeg keyframe extraction failed (exit " +
+                             std::to_string(res.exit_code) + "): " + res.stderr_text);
+  }
+
+  auto collectFrames = [&]() {
+    std::vector<std::filesystem::path> files;
+    for (const auto& entry : std::filesystem::directory_iterator(frames_dir)) {
+      if (entry.is_regular_file() && entry.path().extension() == ".jpg") {
+        files.push_back(entry.path());
+      }
+    }
+    std::sort(files.begin(), files.end());
+    return files;
+  };
+
+  std::vector<std::filesystem::path> frames = collectFrames();
+  if (frames.empty()) {
+    // Fallback for ultra-short clips (< 2 seconds): grab the first frame.
+    const ProcessResult fallback = runProcess({
+        "ffmpeg",
+        "-y",
+        "-v",
+        "error",
+        "-i",
+        input_media.string(),
+        "-vf",
+        "scale='min(768,iw)':-2",
+        "-frames:v",
+        "1",
+        "-q:v",
+        "4",
+        pattern.string(),
+    });
+    if (fallback.exit_code == 0) {
+      frames = collectFrames();
+    }
+  }
+  return frames;
 }
 
 std::filesystem::path convertToWhisperWav(const std::filesystem::path& input_media,

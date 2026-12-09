@@ -30,6 +30,7 @@ URL / Local Media ──▶ yt-dlp (optional + browser cookies)
 - **Zero-shell process execution** (`pipe` + `fork` + `execvp` + `poll`) for `yt-dlp` and `ffmpeg`
 - **Pure C++ RIFF/WAVE reader** normalizing 16 kHz mono PCM16 audio into `float` samples
 - **Linked `whisper.cpp` backend** (`-DVIDEO2MD_ENABLE_WHISPER=ON`) with quiet logs by default (`--verbose` to inspect)
+- **Multimodal `--vision` analysis**: samples keyframes via `ffmpeg` and reads on-screen text, visuals, and scenes with Gemini Vision
 - **Browser cookies passthrough** (`--cookies-from-browser brave`) for authenticated Reels/videos
 - **Obsidian Markdown output** with YAML frontmatter, `[MM:SS]` timestamps, and optional Unicode/thought-safe Gemini summary with automatic `503`/`429` model fallback
 
@@ -74,11 +75,12 @@ video2md "https://www.instagram.com/reel/EXAMPLE/" \
   --model models/ggml-tiny.en.bin \
   --vault ~/Obsidian/Inbox
 
-# Transcribe a local file and add a Gemini summary
+# Transcribe a local file and analyze visuals + audio with Gemini Vision
 export GEMINI_API_KEY="your-key"
 video2md ./recording.mp4 \
   --model models/ggml-tiny.en.bin \
-  --summarize \
+  --vision \
+  --max-frames 6 \
   --out ./recording-note.md
 ```
 

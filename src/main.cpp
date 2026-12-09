@@ -75,7 +75,9 @@ int main(int argc, char** argv) {
     if (video2md::isUrl(opts.input)) {
       meta = video2md::fetchUrlMetadata(opts.input, opts.cookies_from_browser);
       source_media =
-          video2md::downloadAudio(opts.input, temp_dir.path(), opts.cookies_from_browser);
+          opts.vision
+              ? video2md::downloadVideo(opts.input, temp_dir.path(), opts.cookies_from_browser)
+              : video2md::downloadAudio(opts.input, temp_dir.path(), opts.cookies_from_browser);
     } else {
       source_media = opts.input;
       if (!std::filesystem::exists(source_media)) {
@@ -94,7 +96,7 @@ int main(int argc, char** argv) {
         transcriber.transcribe(pcm, opts.language);
 
     std::string summary;
-    if (opts.summarize) {
+    if (opts.vision || opts.summarize) {
       std::string key = opts.gemini_api_key;
       if (key.empty()) {
         if (const char* env_key = std::getenv("GEMINI_API_KEY")) {
@@ -105,7 +107,15 @@ int main(int argc, char** argv) {
       for (const auto& seg : segments) {
         flat_text << seg.text << " ";
       }
-      summary = video2md::summarizeWithGemini(flat_text.str(), meta.title, key, opts.gemini_model);
+      if (opts.vision) {
+        const std::vector<std::filesystem::path> frames =
+            video2md::extractKeyframes(source_media, temp_dir.path() / "frames", opts.max_frames);
+        summary = video2md::analyzeWithGeminiVision(
+            flat_text.str(), meta.title, frames, key, opts.gemini_model);
+      } else {
+        summary = video2md::summarizeWithGemini(
+            flat_text.str(), meta.title, key, opts.gemini_model);
+      }
     }
 
     const std::string markdown =

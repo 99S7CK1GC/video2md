@@ -40,15 +40,20 @@ TEST(CliTests, ParsesValidArgumentsAndDefaults) {
   char arg7[] = "--cookies-from-browser";
   char arg8[] = "brave";
   char arg9[] = "--verbose";
-  char* argv[] = {arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9};
+  char arg10[] = "--vision";
+  char arg11[] = "--max-frames";
+  char arg12[] = "4";
+  char* argv[] = {arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12};
 
-  const auto opts = video2md::parseCliArgs(10, argv);
+  const auto opts = video2md::parseCliArgs(13, argv);
   EXPECT_EQ(opts.input, "https://www.instagram.com/reel/abc123/");
   EXPECT_EQ(opts.vault_dir, std::filesystem::path("/tmp/vault"));
   EXPECT_EQ(opts.language, "en");
   EXPECT_TRUE(opts.summarize);
   EXPECT_EQ(opts.cookies_from_browser, "brave");
   EXPECT_TRUE(opts.verbose);
+  EXPECT_TRUE(opts.vision);
+  EXPECT_EQ(opts.max_frames, 4);
   EXPECT_EQ(opts.gemini_model, "gemini-3.5-flash-lite");
 }
 
@@ -145,6 +150,19 @@ TEST(SummarizerTests, EscapesJsonAndExtractsGeminiText) {
   const std::string fake_resp =
       R"({"candidates":[{"content":{"parts":[{"text":"Internal reasoning","thought":true},{"text":"## Key Takeaways\n- Caf\u00e9 \u0645\u0631\u062d\u0628\u0627"}]}}]})";
   EXPECT_EQ(video2md::extractGeminiReplyText(fake_resp), "## Key Takeaways\n- Café مرحبا");
+}
+
+TEST(SummarizerTests, EncodesBase64Rfc4648Vectors) {
+  const std::vector<uint8_t> empty;
+  const std::vector<uint8_t> f = {'f'};
+  const std::vector<uint8_t> fo = {'f', 'o'};
+  const std::vector<uint8_t> foo = {'f', 'o', 'o'};
+  const std::vector<uint8_t> foobar = {'f', 'o', 'o', 'b', 'a', 'r'};
+  EXPECT_EQ(video2md::base64Encode(empty), "");
+  EXPECT_EQ(video2md::base64Encode(f), "Zg==");
+  EXPECT_EQ(video2md::base64Encode(fo), "Zm8=");
+  EXPECT_EQ(video2md::base64Encode(foo), "Zm9v");
+  EXPECT_EQ(video2md::base64Encode(foobar), "Zm9vYmFy");
 }
 
 TEST(ProcessTests, ExecutesSubprocessWithoutShell) {

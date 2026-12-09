@@ -13,6 +13,8 @@ struct CliOptions {
   std::filesystem::path model_path;
   std::string language = "auto";
   bool summarize = false;
+  bool vision = false;
+  int max_frames = 6;
   std::string gemini_api_key;
   std::string gemini_model = "gemini-3.5-flash-lite";
   std::string cookies_from_browser;
