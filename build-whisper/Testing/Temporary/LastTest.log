@@ -1,0 +1,246 @@
+Start testing: Dec 09 21:14 CET
+----------------------------------------------------------
+1/9 Testing: CliTests.ParsesValidArgumentsAndDefaults
+1/9 Test: CliTests.ParsesValidArgumentsAndDefaults
+Command: "/home/ayoub/Projects/video2md/build-whisper/video2md_tests" "--gtest_filter=CliTests.ParsesValidArgumentsAndDefaults" "--gtest_also_run_disabled_tests"
+Directory: /home/ayoub/Projects/video2md/build-whisper
+"CliTests.ParsesValidArgumentsAndDefaults" start time: Dec 09 21:14 CET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = CliTests.ParsesValidArgumentsAndDefaults
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from CliTests
+[ RUN      ] CliTests.ParsesValidArgumentsAndDefaults
+[       OK ] CliTests.ParsesValidArgumentsAndDefaults (0 ms)
+[----------] 1 test from CliTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"CliTests.ParsesValidArgumentsAndDefaults" end time: Dec 09 21:14 CET
+"CliTests.ParsesValidArgumentsAndDefaults" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/9 Testing: CliTests.ParsesVersionFlagWithoutInput
+2/9 Test: CliTests.ParsesVersionFlagWithoutInput
+Command: "/home/ayoub/Projects/video2md/build-whisper/video2md_tests" "--gtest_filter=CliTests.ParsesVersionFlagWithoutInput" "--gtest_also_run_disabled_tests"
+Directory: /home/ayoub/Projects/video2md/build-whisper
+"CliTests.ParsesVersionFlagWithoutInput" start time: Dec 09 21:14 CET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = CliTests.ParsesVersionFlagWithoutInput
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from CliTests
+[ RUN      ] CliTests.ParsesVersionFlagWithoutInput
+[       OK ] CliTests.ParsesVersionFlagWithoutInput (0 ms)
+[----------] 1 test from CliTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"CliTests.ParsesVersionFlagWithoutInput" end time: Dec 09 21:14 CET
+"CliTests.ParsesVersionFlagWithoutInput" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/9 Testing: CliTests.ThrowsOnMissingFlagValue
+3/9 Test: CliTests.ThrowsOnMissingFlagValue
+Command: "/home/ayoub/Projects/video2md/build-whisper/video2md_tests" "--gtest_filter=CliTests.ThrowsOnMissingFlagValue" "--gtest_also_run_disabled_tests"
+Directory: /home/ayoub/Projects/video2md/build-whisper
+"CliTests.ThrowsOnMissingFlagValue" start time: Dec 09 21:14 CET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = CliTests.ThrowsOnMissingFlagValue
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from CliTests
+[ RUN      ] CliTests.ThrowsOnMissingFlagValue
+[       OK ] CliTests.ThrowsOnMissingFlagValue (0 ms)
+[----------] 1 test from CliTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"CliTests.ThrowsOnMissingFlagValue" end time: Dec 09 21:14 CET
+"CliTests.ThrowsOnMissingFlagValue" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/9 Testing: CliTests.DetectsUrlsVsLocalPaths
+4/9 Test: CliTests.DetectsUrlsVsLocalPaths
+Command: "/home/ayoub/Projects/video2md/build-whisper/video2md_tests" "--gtest_filter=CliTests.DetectsUrlsVsLocalPaths" "--gtest_also_run_disabled_tests"
+Directory: /home/ayoub/Projects/video2md/build-whisper
+"CliTests.DetectsUrlsVsLocalPaths" start time: Dec 09 21:14 CET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = CliTests.DetectsUrlsVsLocalPaths
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from CliTests
+[ RUN      ] CliTests.DetectsUrlsVsLocalPaths
+[       OK ] CliTests.DetectsUrlsVsLocalPaths (0 ms)
+[----------] 1 test from CliTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"CliTests.DetectsUrlsVsLocalPaths" end time: Dec 09 21:14 CET
+"CliTests.DetectsUrlsVsLocalPaths" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/9 Testing: MarkdownTests.SlugifiesAndEscapesFrontmatter
+5/9 Test: MarkdownTests.SlugifiesAndEscapesFrontmatter
+Command: "/home/ayoub/Projects/video2md/build-whisper/video2md_tests" "--gtest_filter=MarkdownTests.SlugifiesAndEscapesFrontmatter" "--gtest_also_run_disabled_tests"
+Directory: /home/ayoub/Projects/video2md/build-whisper
+"MarkdownTests.SlugifiesAndEscapesFrontmatter" start time: Dec 09 21:14 CET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = MarkdownTests.SlugifiesAndEscapesFrontmatter
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MarkdownTests
+[ RUN      ] MarkdownTests.SlugifiesAndEscapesFrontmatter
+[       OK ] MarkdownTests.SlugifiesAndEscapesFrontmatter (0 ms)
+[----------] 1 test from MarkdownTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"MarkdownTests.SlugifiesAndEscapesFrontmatter" end time: Dec 09 21:14 CET
+"MarkdownTests.SlugifiesAndEscapesFrontmatter" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/9 Testing: MarkdownTests.RendersObsidianNoteStructure
+6/9 Test: MarkdownTests.RendersObsidianNoteStructure
+Command: "/home/ayoub/Projects/video2md/build-whisper/video2md_tests" "--gtest_filter=MarkdownTests.RendersObsidianNoteStructure" "--gtest_also_run_disabled_tests"
+Directory: /home/ayoub/Projects/video2md/build-whisper
+"MarkdownTests.RendersObsidianNoteStructure" start time: Dec 09 21:14 CET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = MarkdownTests.RendersObsidianNoteStructure
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MarkdownTests
+[ RUN      ] MarkdownTests.RendersObsidianNoteStructure
+[       OK ] MarkdownTests.RendersObsidianNoteStructure (0 ms)
+[----------] 1 test from MarkdownTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"MarkdownTests.RendersObsidianNoteStructure" end time: Dec 09 21:14 CET
+"MarkdownTests.RendersObsidianNoteStructure" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/9 Testing: MediaTests.LoadsMono16kWavIntoNormalizedFloats
+7/9 Test: MediaTests.LoadsMono16kWavIntoNormalizedFloats
+Command: "/home/ayoub/Projects/video2md/build-whisper/video2md_tests" "--gtest_filter=MediaTests.LoadsMono16kWavIntoNormalizedFloats" "--gtest_also_run_disabled_tests"
+Directory: /home/ayoub/Projects/video2md/build-whisper
+"MediaTests.LoadsMono16kWavIntoNormalizedFloats" start time: Dec 09 21:14 CET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = MediaTests.LoadsMono16kWavIntoNormalizedFloats
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MediaTests
+[ RUN      ] MediaTests.LoadsMono16kWavIntoNormalizedFloats
+[       OK ] MediaTests.LoadsMono16kWavIntoNormalizedFloats (0 ms)
+[----------] 1 test from MediaTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"MediaTests.LoadsMono16kWavIntoNormalizedFloats" end time: Dec 09 21:14 CET
+"MediaTests.LoadsMono16kWavIntoNormalizedFloats" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/9 Testing: SummarizerTests.EscapesJsonAndExtractsGeminiText
+8/9 Test: SummarizerTests.EscapesJsonAndExtractsGeminiText
+Command: "/home/ayoub/Projects/video2md/build-whisper/video2md_tests" "--gtest_filter=SummarizerTests.EscapesJsonAndExtractsGeminiText" "--gtest_also_run_disabled_tests"
+Directory: /home/ayoub/Projects/video2md/build-whisper
+"SummarizerTests.EscapesJsonAndExtractsGeminiText" start time: Dec 09 21:14 CET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = SummarizerTests.EscapesJsonAndExtractsGeminiText
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from SummarizerTests
+[ RUN      ] SummarizerTests.EscapesJsonAndExtractsGeminiText
+[       OK ] SummarizerTests.EscapesJsonAndExtractsGeminiText (0 ms)
+[----------] 1 test from SummarizerTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"SummarizerTests.EscapesJsonAndExtractsGeminiText" end time: Dec 09 21:14 CET
+"SummarizerTests.EscapesJsonAndExtractsGeminiText" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/9 Testing: ProcessTests.ExecutesSubprocessWithoutShell
+9/9 Test: ProcessTests.ExecutesSubprocessWithoutShell
+Command: "/home/ayoub/Projects/video2md/build-whisper/video2md_tests" "--gtest_filter=ProcessTests.ExecutesSubprocessWithoutShell" "--gtest_also_run_disabled_tests"
+Directory: /home/ayoub/Projects/video2md/build-whisper
+"ProcessTests.ExecutesSubprocessWithoutShell" start time: Dec 09 21:14 CET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = ProcessTests.ExecutesSubprocessWithoutShell
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ProcessTests
+[ RUN      ] ProcessTests.ExecutesSubprocessWithoutShell
+[       OK ] ProcessTests.ExecutesSubprocessWithoutShell (1 ms)
+[----------] 1 test from ProcessTests (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"ProcessTests.ExecutesSubprocessWithoutShell" end time: Dec 09 21:14 CET
+"ProcessTests.ExecutesSubprocessWithoutShell" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 09 21:14 CET

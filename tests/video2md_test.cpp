@@ -37,14 +37,28 @@ TEST(CliTests, ParsesValidArgumentsAndDefaults) {
   char arg4[] = "-l";
   char arg5[] = "en";
   char arg6[] = "--summarize";
-  char* argv[] = {arg0, arg1, arg2, arg3, arg4, arg5, arg6};
+  char arg7[] = "--cookies-from-browser";
+  char arg8[] = "brave";
+  char arg9[] = "--verbose";
+  char* argv[] = {arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9};
 
-  const auto opts = video2md::parseCliArgs(7, argv);
+  const auto opts = video2md::parseCliArgs(10, argv);
   EXPECT_EQ(opts.input, "https://www.instagram.com/reel/abc123/");
   EXPECT_EQ(opts.vault_dir, std::filesystem::path("/tmp/vault"));
   EXPECT_EQ(opts.language, "en");
   EXPECT_TRUE(opts.summarize);
+  EXPECT_EQ(opts.cookies_from_browser, "brave");
+  EXPECT_TRUE(opts.verbose);
   EXPECT_EQ(opts.gemini_model, "gemini-3.5-flash-lite");
+}
+
+TEST(CliTests, ParsesVersionFlagWithoutInput) {
+  char arg0[] = "video2md";
+  char arg1[] = "--version";
+  char* argv[] = {arg0, arg1};
+
+  const auto opts = video2md::parseCliArgs(2, argv);
+  EXPECT_TRUE(opts.show_version);
 }
 
 TEST(CliTests, ThrowsOnMissingFlagValue) {
@@ -129,8 +143,8 @@ TEST(MediaTests, LoadsMono16kWavIntoNormalizedFloats) {
 TEST(SummarizerTests, EscapesJsonAndExtractsGeminiText) {
   EXPECT_EQ(video2md::escapeJson("line1\n\"quoted\""), "line1\\n\\\"quoted\\\"");
   const std::string fake_resp =
-      R"({"candidates":[{"content":{"parts":[{"text":"## Key Takeaways\n- Fast C++ CLI"}]}}]})";
-  EXPECT_EQ(video2md::extractGeminiReplyText(fake_resp), "## Key Takeaways\n- Fast C++ CLI");
+      R"({"candidates":[{"content":{"parts":[{"text":"Internal reasoning","thought":true},{"text":"## Key Takeaways\n- Caf\u00e9 \u0645\u0631\u062d\u0628\u0627"}]}}]})";
+  EXPECT_EQ(video2md::extractGeminiReplyText(fake_resp), "## Key Takeaways\n- Café مرحبا");
 }
 
 TEST(ProcessTests, ExecutesSubprocessWithoutShell) {

@@ -11,8 +11,23 @@
 
 namespace video2md {
 
-WhisperCppTranscriber::WhisperCppTranscriber(std::filesystem::path model_path)
-    : m_model_path(std::move(model_path)) {}
+namespace {
+
+#ifdef VIDEO2MD_HAS_WHISPER
+std::string trimSegmentText(std::string_view sv) {
+  const auto first = sv.find_first_not_of(" \t\r\n");
+  if (first == std::string_view::npos) {
+    return "";
+  }
+  const auto last = sv.find_last_not_of(" \t\r\n");
+  return std::string(sv.substr(first, last - first + 1));
+}
+#endif
+
+}  // namespace
+
+WhisperCppTranscriber::WhisperCppTranscriber(std::filesystem::path model_path, bool verbose)
+    : m_model_path(std::move(model_path)), m_verbose(verbose) {}
 
 std::vector<TranscriptSegment> WhisperCppTranscriber::transcribe(std::span<const float> pcm_16k,
                                                                  std::string_view language) {
@@ -29,6 +44,10 @@ std::vector<TranscriptSegment> WhisperCppTranscriber::transcribe(std::span<const
 #ifdef VIDEO2MD_HAS_WHISPER
   if (!std::filesystem::exists(m_model_path)) {
     throw std::runtime_error("Whisper model file does not exist: " + m_model_path.string());
+  }
+
+  if (!m_verbose) {
+    whisper_log_set([](ggml_log_level, const char*, void*) {}, nullptr);
   }
 
   whisper_context_params cparams = whisper_context_default_params();
@@ -66,11 +85,14 @@ std::vector<TranscriptSegment> WhisperCppTranscriber::transcribe(std::span<const
     const int64_t t1 = whisper_full_get_segment_t1(ctx.get(), i);
     const char* text = whisper_full_get_segment_text(ctx.get(), i);
     if (text != nullptr) {
-      segments.push_back(TranscriptSegment{
-          static_cast<double>(t0) / 100.0,
-          static_cast<double>(t1) / 100.0,
-          std::string(text),
-      });
+      std::string cleaned = trimSegmentText(text);
+      if (!cleaned.empty()) {
+        segments.push_back(TranscriptSegment{
+            static_cast<double>(t0) / 100.0,
+            static_cast<double>(t1) / 100.0,
+            std::move(cleaned),
+        });
+      }
     }
   }
   return segments;

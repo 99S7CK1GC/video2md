@@ -13,9 +13,11 @@ struct MediaMetadata {
   double duration_sec = 0.0;
 };
 
-MediaMetadata fetchUrlMetadata(const std::string& url);
+MediaMetadata fetchUrlMetadata(const std::string& url,
+                               const std::string& cookies_from_browser = "");
 std::filesystem::path downloadAudio(const std::string& url,
-                                    const std::filesystem::path& work_dir);
+                                    const std::filesystem::path& work_dir,
+                                    const std::string& cookies_from_browser = "");
 std::filesystem::path convertToWhisperWav(const std::filesystem::path& input_media,
                                           const std::filesystem::path& out_wav);
 std::vector<float> loadMono16kWav(const std::filesystem::path& wav_path);

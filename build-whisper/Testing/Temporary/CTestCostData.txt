@@ -1,0 +1,10 @@
+CliTests.ParsesValidArgumentsAndDefaults 1 0.00559124
+CliTests.ParsesVersionFlagWithoutInput 1 0.00573406
+CliTests.ThrowsOnMissingFlagValue 1 0.00424841
+CliTests.DetectsUrlsVsLocalPaths 1 0.00419229
+MarkdownTests.SlugifiesAndEscapesFrontmatter 1 0.00574069
+MarkdownTests.RendersObsidianNoteStructure 1 0.00760222
+MediaTests.LoadsMono16kWavIntoNormalizedFloats 1 0.00574429
+SummarizerTests.EscapesJsonAndExtractsGeminiText 1 0.00500462
+ProcessTests.ExecutesSubprocessWithoutShell 1 0.00690493
+---

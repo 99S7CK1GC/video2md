@@ -63,14 +63,19 @@ int main(int argc, char** argv) {
       std::cout << video2md::usageText();
       return 0;
     }
+    if (opts.show_version) {
+      std::cout << "video2md " << VIDEO2MD_VERSION << "\n";
+      return 0;
+    }
 
     TempDirGuard temp_dir(opts.keep_temp);
     video2md::MediaMetadata meta;
     std::filesystem::path source_media;
 
     if (video2md::isUrl(opts.input)) {
-      meta = video2md::fetchUrlMetadata(opts.input);
-      source_media = video2md::downloadAudio(opts.input, temp_dir.path());
+      meta = video2md::fetchUrlMetadata(opts.input, opts.cookies_from_browser);
+      source_media =
+          video2md::downloadAudio(opts.input, temp_dir.path(), opts.cookies_from_browser);
     } else {
       source_media = opts.input;
       if (!std::filesystem::exists(source_media)) {
@@ -84,7 +89,7 @@ int main(int argc, char** argv) {
     video2md::convertToWhisperWav(source_media, wav_16k);
     const std::vector<float> pcm = video2md::loadMono16kWav(wav_16k);
 
-    video2md::WhisperCppTranscriber transcriber(opts.model_path);
+    video2md::WhisperCppTranscriber transcriber(opts.model_path, opts.verbose);
     const std::vector<video2md::TranscriptSegment> segments =
         transcriber.transcribe(pcm, opts.language);
 

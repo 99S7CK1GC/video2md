@@ -30,19 +30,26 @@ std::string trimWhitespace(std::string_view sv) {
 
 }  // namespace
 
-MediaMetadata fetchUrlMetadata(const std::string& url) {
+MediaMetadata fetchUrlMetadata(const std::string& url,
+                               const std::string& cookies_from_browser) {
   MediaMetadata meta;
   meta.source_url = url;
   meta.title = "Untitled Media";
 
-  const ProcessResult res = runProcess({
+  std::vector<std::string> args = {
       "yt-dlp",
       "--no-playlist",
       "--no-warnings",
       "--print",
       "%(title)s\t%(uploader)s\t%(duration)s",
-      url,
-  });
+  };
+  if (!cookies_from_browser.empty()) {
+    args.push_back("--cookies-from-browser");
+    args.push_back(cookies_from_browser);
+  }
+  args.push_back(url);
+
+  const ProcessResult res = runProcess(args);
 
   if (res.exit_code != 0) {
     return meta;
@@ -81,9 +88,10 @@ MediaMetadata fetchUrlMetadata(const std::string& url) {
 }
 
 std::filesystem::path downloadAudio(const std::string& url,
-                                    const std::filesystem::path& work_dir) {
+                                    const std::filesystem::path& work_dir,
+                                    const std::string& cookies_from_browser) {
   const std::filesystem::path out_template = work_dir / "source.%(ext)s";
-  const ProcessResult res = runProcess({
+  std::vector<std::string> args = {
       "yt-dlp",
       "--no-playlist",
       "--no-warnings",
@@ -94,8 +102,14 @@ std::filesystem::path downloadAudio(const std::string& url,
       "0",
       "-o",
       out_template.string(),
-      url,
-  });
+  };
+  if (!cookies_from_browser.empty()) {
+    args.push_back("--cookies-from-browser");
+    args.push_back(cookies_from_browser);
+  }
+  args.push_back(url);
+
+  const ProcessResult res = runProcess(args);
 
   if (res.exit_code != 0) {
     throw std::runtime_error("yt-dlp failed (exit " + std::to_string(res.exit_code) +

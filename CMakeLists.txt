@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(video2md VERSION 0.1.0 LANGUAGES CXX)
+project(video2md VERSION 1.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -32,6 +32,11 @@ target_compile_options(video2md_core
         -Werror
 )
 
+target_compile_definitions(video2md_core
+    PUBLIC
+        VIDEO2MD_VERSION="${PROJECT_VERSION}"
+)
+
 target_link_libraries(video2md_core
     PUBLIC
         CURL::libcurl
@@ -39,6 +44,7 @@ target_link_libraries(video2md_core
 
 if(VIDEO2MD_ENABLE_WHISPER)
     include(FetchContent)
+    set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
     set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
     set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
     set(WHISPER_BUILD_SERVER OFF CACHE BOOL "" FORCE)
@@ -56,6 +62,9 @@ endif()
 add_executable(video2md src/main.cpp)
 target_compile_options(video2md PRIVATE -Wall -Wextra -Wpedantic -Werror)
 target_link_libraries(video2md PRIVATE video2md_core)
+
+include(GNUInstallDirs)
+install(TARGETS video2md RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 enable_testing()
 add_executable(video2md_tests tests/video2md_test.cpp)

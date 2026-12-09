@@ -15,7 +15,10 @@ struct CliOptions {
   bool summarize = false;
   std::string gemini_api_key;
   std::string gemini_model = "gemini-3.5-flash-lite";
+  std::string cookies_from_browser;
   bool keep_temp = false;
+  bool verbose = false;
+  bool show_version = false;
   bool show_help = false;
 };
 

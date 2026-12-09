@@ -21,7 +21,10 @@ std::string usageText() {
      << "      --summarize             Generate Obsidian summary via Gemini API\n"
      << "      --gemini-key <key>      Gemini API key (or set GEMINI_API_KEY env var)\n"
      << "      --gemini-model <name>   Gemini model (default: gemini-3.5-flash-lite)\n"
+     << "      --cookies-from-browser <browser>  Pass browser cookies to yt-dlp (e.g. brave, chrome)\n"
      << "      --keep-temp             Keep temporary downloaded/WAV files\n"
+     << "  -v, --verbose               Show whisper.cpp model and inference logs\n"
+     << "  -V, --version               Print version and exit\n"
      << "  -h, --help                  Show this help message\n";
   return os.str();
 }
@@ -41,6 +44,10 @@ CliOptions parseCliArgs(int argc, char** argv) {
       opts.show_help = true;
       return opts;
     }
+    if (arg == "-V" || arg == "--version") {
+      opts.show_version = true;
+      return opts;
+    }
     if (arg == "-o" || arg == "--out") {
       opts.output_path = requireValue(i, arg);
     } else if (arg == "--vault") {
@@ -55,8 +62,12 @@ CliOptions parseCliArgs(int argc, char** argv) {
       opts.gemini_api_key = requireValue(i, arg);
     } else if (arg == "--gemini-model") {
       opts.gemini_model = requireValue(i, arg);
+    } else if (arg == "--cookies-from-browser") {
+      opts.cookies_from_browser = requireValue(i, arg);
     } else if (arg == "--keep-temp") {
       opts.keep_temp = true;
+    } else if (arg == "-v" || arg == "--verbose") {
+      opts.verbose = true;
     } else if (arg.starts_with('-')) {
       throw std::invalid_argument("Unknown option: " + std::string(arg));
     } else if (opts.input.empty()) {
@@ -66,7 +77,7 @@ CliOptions parseCliArgs(int argc, char** argv) {
     }
   }
 
-  if (!opts.show_help && opts.input.empty()) {
+  if (!opts.show_help && !opts.show_version && opts.input.empty()) {
     throw std::invalid_argument("Missing input URL or media file path.");
   }
   return opts;
